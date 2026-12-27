@@ -16,13 +16,12 @@ export default function ObraDetallePage() {
   const [erroresComentario, setErroresComentario] = useState({});
   const [enviando, setEnviando] = useState(false);
 
-  // --- 2. Carga del detalle de la obra (GET /api/obras/{id}/) ---
+// --- 2. Carga del detalle de la obra (GET /api/obras/{id}/) ---
   const cargarDetalle = useCallback(async () => {
-    setCargando(true);
-    setErrorDetalle('');
     try {
       const { data } = await api.get(`/obras/${id}/`);
       setObra(data);
+      setErrorDetalle('');
     } catch (error) {
       const status = error.response?.status;
       if (!error.response) {
@@ -39,8 +38,35 @@ export default function ObraDetallePage() {
   }, [id]);
 
   useEffect(() => {
-    cargarDetalle();
-  }, [cargarDetalle]);
+    let activo = true;
+
+    async function iniciarDetalle() {
+      try {
+        const { data } = await api.get(`/obras/${id}/`);
+        if (!activo) return;
+        setObra(data);
+        setErrorDetalle('');
+      } catch (error) {
+        if (!activo) return;
+        const status = error.response?.status;
+        if (!error.response) {
+          setErrorDetalle('Error de red al cargar la obra.');
+        } else if (status === 404) {
+          setErrorDetalle('La obra solicitada no existe.');
+        } else {
+          setErrorDetalle('No se pudo cargar el detalle de la obra.');
+        }
+        setObra(null);
+      } finally {
+        if (activo) setCargando(false);
+      }
+    }
+
+    iniciarDetalle();
+    return () => {
+      activo = false;
+    };
+  }, [id]);
 
   // --- 3. Agregar comentario (POST /api/comentarios/) ---
   const handleComentar = async (e) => {
