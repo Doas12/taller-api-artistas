@@ -6,3 +6,26 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+nav a { 
+  font-weight: 600; text-decoration: none; 
+}
+
+main { 
+  max-width: 900px; margin: 0 auto; 
+}
+img { 
+  max-width: 250px; height: auto; border-radius: 8px; 
+}
+label { 
+  display: block; margin: 0.5rem 0; 
+}
+input, textarea, select { 
+  padding: 0.4rem; font: inherit; 
+}
+
+input:not([type="checkbox"]), textarea { display: block; }
+
+button { 
+  padding: 0.4rem 0.9rem; cursor: pointer; 
+}
