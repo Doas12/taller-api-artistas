@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import ExposicionForm from "../components/ExposicionForm";
 
 function errorHandler(error) {
   if (!error.response) {
@@ -37,6 +38,8 @@ function ExposicionesPage() {
       <section>
         <h1>Exposiciones</h1>
 
+        <ExposicionForm />
+
         {cargando && <p>Cargando exposiciones...</p>}
         {error && <p role="alert">{error}</p>}
         {!cargando && !error && exposiciones.length === 0 && (
@@ -50,6 +53,7 @@ function ExposicionesPage() {
               <p>
                 Del {exposicion.fecha_inicio} al {exposicion.fecha_fin}
               </p>
+
               <ul>
                 {exposicion.obras.map((obra) => (
                   <li key={obra.id}>
@@ -60,9 +64,8 @@ function ExposicionesPage() {
                       <Link to={`/obras/${obra.id}`}>{obra.titulo}</Link>
                     </p>
                     <p>Artista: {obra.artista.nombre}</p>
-                    <p>
-                      Categoría: {obra.categoria?.nombre ?? "Sin categoría"}
-                    </p>
+
+                    <p>Categoría: {obra.categoria?.nombre ?? "Sin categoría"}</p>
                   </li>
                 ))}
               </ul>
