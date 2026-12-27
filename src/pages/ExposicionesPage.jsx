@@ -25,7 +25,7 @@ function ExposicionesPage() {
   useEffect(() => {
     async function fetchExposiciones() {
       try {
-        const response = await api.get("/exposiciones");
+        const response = await api.get("/exposiciones/");
         setExposiciones(response.data);
         setError("");
       } catch (error) {
