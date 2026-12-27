@@ -12,9 +12,25 @@ Aplicación web SPA desarrollada en React + Vite que consume la API REST de Arti
 * `axios` (consumo de API REST)
 * `react-router-dom` (enrutamiento SPA)
 
+
+## Uso de la IA
+
+   * herramienta: cloude
+   
+   * Generó y explicó el codigo inicial base de los formularios, sevicios, Pages y `errores.js`.
+
+   * Ayudó en el desarrollo del proyecto. 
+   
+   * Revisó la integración y sugirió correcciones.
+
+
 ## Instalación y ejecución local
 
 1. Clonar el repositorio:
    ```bash
    git clone [https://github.com/Doas12/Taller-Api-Artistas.git](https://github.com/Doas12/Taller-Api-Artistas.git)
    cd Taller-Api-Artistas
+   npm install
+   npm run dev
+   ```
+   Para revisar el código con ESLint: `npm run lint`
