@@ -15,7 +15,7 @@ Aplicación web SPA desarrollada en React + Vite que consume la API REST de Arti
 
 ## Uso de la IA
 
-   * herramienta: cloude
+   * herramienta: claude
    
    * Generó y explicó el codigo inicial base de los formularios, sevicios, Pages y `errores.js`.
 
