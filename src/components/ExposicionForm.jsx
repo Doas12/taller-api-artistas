@@ -47,7 +47,7 @@ function obtenerErroresAPI(data) {
   const errores = {};
 
   CAMPOS.forEach((campo) => {
-    if (data?.campo[campo]) {
+    if (data?.[campo]) {
       errores[campo] = [data[campo]]
         .flat()
         .flatMap((item) =>
