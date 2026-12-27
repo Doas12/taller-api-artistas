@@ -23,7 +23,7 @@ function normalizarErrorApi(error, mensajeGenerico) {
     return { general: mensajeGenerico };
   }
   if (status === 404) {
-    return { general: data?.detail || 'El recurso solicitado no existe.' };
+    return { general: 'El recurso solicitado no existe.' };
   }
   return data ?? { general: mensajeGenerico };
 }
