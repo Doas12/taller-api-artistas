@@ -15,14 +15,19 @@ function errorHandler(error) {
 
 function ExposicionesPage() {
   const [exposiciones, setExposiciones] = useState([]);
+
   const [error, setError] = useState("");
+
   const [cargando, setCargando] = useState(true);
+
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
     async function fetchExposiciones() {
       try {
         const response = await api.get("/exposiciones");
         setExposiciones(response.data);
+        setError("");
       } catch (error) {
         setError(errorHandler(error));
       } finally {
@@ -31,14 +36,14 @@ function ExposicionesPage() {
     }
 
     fetchExposiciones();
-  }, []);
+  }, [recarga]);
 
   return (
     <>
       <section>
         <h1>Exposiciones</h1>
 
-        <ExposicionForm />
+        <ExposicionForm onCreada={() => setRecarga((n) => n + 1)} />
 
         {cargando && <p>Cargando exposiciones...</p>}
         {error && <p role="alert">{error}</p>}
@@ -64,7 +69,6 @@ function ExposicionesPage() {
                       <Link to={`/obras/${obra.id}`}>{obra.titulo}</Link>
                     </p>
                     <p>Artista: {obra.artista.nombre}</p>
-
                     <p>Categoría: {obra.categoria?.nombre ?? "Sin categoría"}</p>
                   </li>
                 ))}

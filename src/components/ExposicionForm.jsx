@@ -8,11 +8,20 @@ const FORMULARIO_VACIO = {
   obras: [],
 };
 
-function ExposicionForm() {
+function ExposicionForm({ onCreada }) {
   const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
+
   const [obras, setObras] = useState([]);
+
   const [cargandoObras, setCargandoObras] = useState(true);
+
   const [errorObras, setErrorObras] = useState("");
+
+  const [enviando, setEnviando] = useState(false);
+
+  const [errorEnvio, setErrorEnvio] = useState("");
+
+  const [exito, setExito] = useState("");
 
   useEffect(() => {
     async function fetchObras() {
@@ -46,8 +55,26 @@ function ExposicionForm() {
     setFormulario({ ...formulario, obras: seleccionadas });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setEnviando(true);
+    setErrorEnvio("");
+    setExito("");
+
+    try {
+      await api.post("/exposiciones/", formulario);
+      setFormulario(FORMULARIO_VACIO);
+      setExito("Exposición creada correctamente.");
+      onCreada();
+    } catch (error) {
+      setErrorEnvio(
+        error.response
+          ? "No se pudo crear la exposicion. Revisa los datos ingresados."
+          : "No se pudo conectar con el servidor.",
+      );
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -106,7 +133,12 @@ function ExposicionForm() {
         ))}
       </fieldset>
 
-      <button type="submit">Crear exposición</button>
+      {errorEnvio && <p role="alert">{errorEnvio}</p>}
+      {exito && <p role="status">{exito}</p>}
+
+      <button type="submit" disabled={enviando}>
+        {enviando ? "Creando..." : "Crear exposición"}
+      </button>
     </form>
   );
 }
