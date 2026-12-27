@@ -11,31 +11,64 @@ const FORMULARIO_VACIO = {
 //comprobar formato YYYY-MM-DD y que la fecha exista
 
 function esFechaValida(texto) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
-    const fecha = new Date(`${texto}T00:00:00Z`);
-    return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const fecha = new Date(`${texto}T00:00:00Z`);
+  return (
+    !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto)
+  );
 }
 
-function validar ({ titulo, fecha_inicio, fecha_fin, obras }) {
-    const errores = {};
+function validar({ titulo, fecha_inicio, fecha_fin, obras }) {
+  const errores = {};
 
-    if (!titulo.trim()) {
-        errores.titulo = "El título es obligatorio.";
-    }
-    if (!esFechaValida(fecha_inicio)) {
-        errores.fecha_inicio = "Ingresa una fecha válida con formato YYYY-MM-DD.";
-    }
-    if (!esFechaValida(fecha_fin)) {
-        errores.fecha_fin = "Ingresa una fecha válida con formato YYYY-MM-DD.";
-    } else if (esFechaValida(fecha_inicio) && fecha_fin < fecha_inicio) {
-        errores.fecha_fin = "No puede ser anterior a la fecha de inicio.";
-    }
-    if (obras.length === 0) {
-        errores.obras = "Selecciona al menos una obra.";
-    }
+  if (!titulo.trim()) {
+    errores.titulo = "El título es obligatorio.";
+  }
+  if (!esFechaValida(fecha_inicio)) {
+    errores.fecha_inicio = "Ingresa una fecha válida con formato YYYY-MM-DD.";
+  }
+  if (!esFechaValida(fecha_fin)) {
+    errores.fecha_fin = "Ingresa una fecha válida con formato YYYY-MM-DD.";
+  } else if (esFechaValida(fecha_inicio) && fecha_fin < fecha_inicio) {
+    errores.fecha_fin = "No puede ser anterior a la fecha de inicio.";
+  }
+  if (obras.length === 0) {
+    errores.obras = "Selecciona al menos una obra.";
+  }
 
-    return errores;
+  return errores;
+}
 
+const CAMPOS = ["titulo", "fecha_inicio", "fecha_fin", "obras"];
+
+// convierte la respuesta 400 de la API en un mensaje por campo
+
+function obtenerErroresAPI(data) {
+  const errores = {};
+
+  CAMPOS.forEach((campo) => {
+    if (data?.campo[campo]) {
+      errores[campo] = [data[campo]]
+        .flat()
+        .flatMap((item) =>
+          typeof item === "string" ? item : Object.values(item).flat(),
+        )
+        .join(" ");
+    }
+  });
+
+  return errores;
+}
+
+//mensaje general para los errores que no pertenecen a un campo
+function obtenerMensajeEnvio(error) {
+  if (!error.response) {
+    return "No se pudo conectar con el servidor.";
+  }
+  if (error.response.status === 404) {
+    return "No se encontró el recurso solicitado.";
+  }
+  return "No se pudo crear la exposición. Intenta de nuevo.";
 }
 
 function ExposicionForm({ onCreada }) {
@@ -106,11 +139,15 @@ function ExposicionForm({ onCreada }) {
       setExito("Exposición creada correctamente.");
       onCreada();
     } catch (error) {
-      setErrorEnvio(
-        error.response
-          ? "No se pudo crear la exposicion. Revisa los datos ingresados."
-          : "No se pudo conectar con el servidor.",
-      );
+      const erroresAPI =
+        error.response?.status === 400
+          ? obtenerErroresAPI(error.response.data)
+          : {};
+      if (Object.keys(erroresAPI).length > 0) {
+        setErrores(erroresAPI);
+      } else {
+        setErrorEnvio(obtenerMensajeEnvio(error));
+      }
     } finally {
       setEnviando(false);
     }
@@ -158,7 +195,7 @@ function ExposicionForm({ onCreada }) {
       <fieldset>
         <legend>Obras ({formulario.obras.length} seleccionadas)</legend>
         {cargandoObras && <p>Cargando obras...</p>}
-        {errorObras && <p role="alert">{errorObras}</p>}\
+        {errorObras && <p role="alert">{errorObras}</p>}
         {!cargandoObras && !errorObras && obras.length === 0 && (
           <p>No hay obras disponibles.</p>
         )}
@@ -174,8 +211,7 @@ function ExposicionForm({ onCreada }) {
           </label>
         ))}
       </fieldset>
-        {errores.obras && <p role="alert">{errores.obras}</p>}
-
+      {errores.obras && <p role="alert">{errores.obras}</p>}
 
       {errorEnvio && <p role="alert">{errorEnvio}</p>}
       {exito && <p role="status">{exito}</p>}
